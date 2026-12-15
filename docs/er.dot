@@ -1,0 +1,16 @@
+digraph ER {
+ graph [rankdir=LR, bgcolor="white", nodesep=0.45, ranksep=0.7, pad=0.2];
+ node [shape=record, fontname="DejaVu Sans", fontsize=12, style=filled, fillcolor="#f1f5f9", color="#475569"];
+ edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowhead=none, arrowtail=none, dir=both, labeldistance=1.5];
+ users [label="{User / users|id PK\lname\lemail UNIQUE\lrole\l}"];
+ projects [label="{Project / projects|id PK\lname\ldescription\lmanager_id FK\l}"];
+ tasks [label="{Task / tasks|id PK\ltitle\ldescription\lstatus\lpriority\ldeadline (nullable)\lproject_id FK\lassignee_id FK (nullable)\l}"];
+ comments [label="{Comment / comments|id PK\ltext\ltask_id FK\lauthor_id FK\l}"];
+ attachments [label="{Attachment / attachments|id PK\lfilename\lstorage_path\ltask_id FK\l}"];
+ users -> projects [label="manages", taillabel="1", headlabel="0..*"];
+ projects -> tasks [taillabel="1", headlabel="0..*"];
+ users -> tasks [label="assigned", taillabel="0..1", headlabel="0..*"];
+ users -> comments [label="authors", taillabel="1", headlabel="0..*", constraint=false];
+ tasks -> comments [taillabel="1", headlabel="0..*"];
+ tasks -> attachments [taillabel="1", headlabel="0..*"];
+}
