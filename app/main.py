@@ -6,13 +6,17 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.routers.projects import router
+from app.errors import install_error_handlers, problem_responses
+from app.routers import projects, tasks, users
 
-app = FastAPI(title="TaskTracker", version="0.1.0")
-app.include_router(router)
+app = FastAPI(title="TaskTracker", version="0.2.0")
+install_error_handlers(app)
+app.include_router(projects.router)
+app.include_router(tasks.router)
+app.include_router(users.router)
 
 
-@app.get("/health")
+@app.get("/health", responses=problem_responses(503))
 def health(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:
     try:
         db.execute(text("SELECT 1"))
