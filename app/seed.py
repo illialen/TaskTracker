@@ -17,7 +17,9 @@ def main():
             select(Project).where(Project.name == "Demo project", Project.manager_id == user.id)
         )
         if project is None:
-            project = Project(name="Demo project", description="Stage 1 demonstration", manager=user)
+            project = Project(
+                name="Demo project", description="Stage 1 demonstration", manager=user
+            )
             db.add(project)
             db.flush()
             db.add(Task(title="Initialize project", project=project, assignee=user))
