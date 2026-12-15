@@ -1,0 +1,161 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "instructions": "Бери ID із відповідей. У тілі запиту замінюй увесь рядок з лапками, наприклад \"{{PROJECT_ID}}\", на ціле число. У шляхах та параметрах підставляй число без фігурних дужок.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/users",
+      "query": {
+        "limit": 100
+      },
+      "expected_status": 200,
+      "save": {
+        "MANAGER_ID": "id користувача Demo Manager"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/projects",
+      "body": {
+        "name": "Лабораторний проєкт",
+        "description": "Демонстрація CRUD",
+        "manager_id": "{{MANAGER_ID}}"
+      },
+      "expected_status": 201,
+      "save": {
+        "PROJECT_ID": "id зі створеного проєкту"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/tasks",
+      "body": {
+        "title": "Підготувати демонстрацію",
+        "description": "Перевірити API у Swagger UI",
+        "status": "todo",
+        "priority": "high",
+        "project_id": "{{PROJECT_ID}}",
+        "assignee_id": "{{MANAGER_ID}}"
+      },
+      "expected_status": 201,
+      "save": {
+        "TASK_ID": "id зі створеної задачі"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/{{TASK_ID}}",
+      "expected_status": 200,
+      "expect": {
+        "status": "todo",
+        "project_id": "{{PROJECT_ID}}",
+        "assignee_id": "{{MANAGER_ID}}"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/tasks/{{TASK_ID}}",
+      "body": {
+        "title": "Підготувати демонстрацію",
+        "description": "Перевірити API у Swagger UI",
+        "status": "done",
+        "priority": "high",
+        "project_id": "{{PROJECT_ID}}",
+        "assignee_id": "{{MANAGER_ID}}"
+      },
+      "expected_status": 200,
+      "expect": {
+        "status": "done"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "query": {
+        "status": "done",
+        "priority": "high",
+        "project_id": "{{PROJECT_ID}}",
+        "assignee_id": "{{MANAGER_ID}}",
+        "limit": 1,
+        "offset": 0,
+        "sort_by": "title",
+        "order": "asc"
+      },
+      "expected_status": 200,
+      "expect": {
+        "ids": [
+          "{{TASK_ID}}"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "query": {
+        "status": "done",
+        "priority": "high",
+        "project_id": "{{PROJECT_ID}}",
+        "assignee_id": "{{MANAGER_ID}}",
+        "limit": 1,
+        "offset": 1,
+        "sort_by": "title",
+        "order": "asc"
+      },
+      "expected_status": 200,
+      "expect": {
+        "ids": []
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/tasks",
+      "body": {
+        "title": " ",
+        "project_id": "{{PROJECT_ID}}"
+      },
+      "expected_status": 422,
+      "expect": {
+        "content_type": "application/problem+json",
+        "status": 422
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{{PROJECT_ID}}",
+      "expected_status": 200,
+      "expect": {
+        "task_ids": [
+          "{{TASK_ID}}"
+        ]
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/{{PROJECT_ID}}",
+      "expected_status": 409,
+      "expect": {
+        "content_type": "application/problem+json",
+        "status": 409
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/tasks/{{TASK_ID}}",
+      "expected_status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/{{TASK_ID}}",
+      "expected_status": 404,
+      "expect": {
+        "content_type": "application/problem+json",
+        "status": 404
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/projects/{{PROJECT_ID}}",
+      "expected_status": 204
+    }
+  ]
+}
