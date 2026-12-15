@@ -24,7 +24,9 @@ class Project(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     manager_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     manager: Mapped[User] = relationship()
-    tasks: Mapped[list["Task"]] = relationship(back_populates="project")
+    tasks: Mapped[list["Task"]] = relationship(
+        back_populates="project", order_by="Task.id", passive_deletes="all"
+    )
 
 
 class Task(Base):
@@ -44,8 +46,10 @@ class Task(Base):
     assignee_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     project: Mapped[Project] = relationship(back_populates="tasks")
     assignee: Mapped[User | None] = relationship()
-    comments: Mapped[list["Comment"]] = relationship(back_populates="task")
-    attachments: Mapped[list["Attachment"]] = relationship(back_populates="task")
+    comments: Mapped[list["Comment"]] = relationship(back_populates="task", passive_deletes="all")
+    attachments: Mapped[list["Attachment"]] = relationship(
+        back_populates="task", passive_deletes="all"
+    )
 
 
 class Comment(Base):
