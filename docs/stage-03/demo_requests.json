@@ -1,0 +1,42 @@
+{
+  "instructions": "Отримай id задачі через GET /tasks і id вкладення з відповіді 201. Підстав їх у шаблони шляхів. У Swagger передай файл у полі file.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "expect": 200
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/{task_id}/attachments",
+      "file": "demo_files/demo.txt",
+      "type": "text/plain",
+      "expect": 201
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/{task_id}/attachments",
+      "expect": 200
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/{task_id}/attachments/{attachment_id}",
+      "expect": 200
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/{task_id}/attachments",
+      "file": "demo_files/blocked.csv",
+      "type": "text/csv",
+      "expect": 415
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/{task_id}/attachments",
+      "file": "oversized.txt",
+      "size_bytes": 1048577,
+      "type": "text/plain",
+      "expect": 413
+    }
+  ]
+}

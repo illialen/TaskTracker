@@ -1,6 +1,6 @@
 # TaskTracker — система керування задачами
 
-ОК20 «Розробка клієнт-серверних застосунків», варіант 2. Етап 2.
+ОК20 «Розробка клієнт-серверних застосунків», варіант 2. Етап 3.
 
 ## Стек
 Python 3.11+ (етап 2 перевірено на 3.14.7), FastAPI, Pydantic, SQLAlchemy 2, Alembic, SQLite.
@@ -122,4 +122,42 @@ ISO 8601. Час без явного зміщення вважається UTC, 
 [перевірки](docs/stage-02/verification.md),
 [підготовка до захисту](docs/stage-02/defense.md) та
 [чекліст здачі](docs/stage-02/submission_checklist.md).
-API цього етапу призначений для локальної демонстрації.
+## Що додано на етапі 3
+
+| Метод | Маршрут | Результат |
+| --- | --- | --- |
+| POST | `/tasks/{task_id}/attachments` | `201` і метадані. Тіло `multipart/form-data`, поле `file` |
+| GET | `/tasks/{task_id}/attachments` | `200` і список вкладень задачі |
+| GET | `/tasks/{task_id}/attachments/{attachment_id}` | `200` і байти файлу з заголовком `Content-Disposition` |
+
+Дозволено UTF-8 TXT (`text/plain`) та PNG (`image/png`). Перевіряються
+розширення, MIME і вміст. Для PNG перевіряється сигнатура. Ліміт файлу —
+1 MiB, ліміт multipart-запиту — 1 MiB + 64 KiB. Непідтримуваний тип дає
+`415`, перевищення розміру — `413`, відсутній ресурс — `404`.
+У БД зберігається внутрішнє ім’я на основі UUID, ім’я файлу та ID задачі.
+Файли зберігаються у `uploads/`. Змінна `ATTACHMENT_DIR` дає змогу
+вибрати інший каталог, наприклад `$env:ATTACHMENT_DIR = 'C:\Temp\tasktracker-files'`.
+
+[Swagger UI](http://127.0.0.1:8000/docs) та
+[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) містять описи, приклади
+й коди відповідей. Тести використовують FastAPI TestClient, pytest та
+окрему SQLite-базу й каталог файлів на кожен тест. Схема створюється Alembic.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m scripts.stage_03_demo
+```
+
+Друга команда запускає окремий демонстраційний сервер на
+[127.0.0.1:8003/demo/](http://127.0.0.1:8003/demo/), виконує запити й
+показує фактичні відповіді та результат тестів. Перший запуск потребує
+встановлення `requirements-dev.txt`. Зупинка демонстрації — Ctrl+C.
+
+Матеріали етапу — [звіт](docs/stage-03/report.txt),
+[сценарій відео](docs/stage-03/video_script.md),
+[приклади запитів](docs/stage-03/demo_requests.json),
+[перевірки](docs/stage-03/verification.md),
+[підготовка до захисту](docs/stage-03/defense.md) та
+[чекліст](docs/stage-03/submission_checklist.md).
+
+API призначений для локальної демонстрації.
