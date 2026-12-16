@@ -13,7 +13,12 @@ TaskPriority = Literal["low", "medium", "high"]
 
 
 class ProjectWrite(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [{"name": "Course project", "description": "Demo project", "manager_id": 1}]
+        },
+    )
 
     name: Name
     description: Description = ""
@@ -21,7 +26,12 @@ class ProjectWrite(BaseModel):
 
 
 class TaskWrite(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [{"title": "Review", "project_id": 2, "status": "todo", "assignee_id": 1}]
+        },
+    )
 
     title: Name
     description: Description = ""
@@ -50,24 +60,24 @@ class TaskWrite(BaseModel):
 class ListParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    limit: int = Field(default=20, ge=1, le=100)
-    offset: int = Field(default=0, ge=0, le=MAX_ID)
+    limit: int = Field(default=20, ge=1, le=100, description="Maximum number of returned rows")
+    offset: int = Field(default=0, ge=0, le=MAX_ID, description="Number of matching rows to skip")
 
 
 class ProjectParams(ListParams):
-    manager_id: PositiveId | None = None
-    q: Name | None = None
-    sort_by: Literal["id", "name"] = "id"
-    order: Literal["asc", "desc"] = "asc"
+    manager_id: PositiveId | None = Field(default=None, description="Filter by manager ID")
+    q: Name | None = Field(default=None, description="Search for part of the project name")
+    sort_by: Literal["id", "name"] = Field(default="id", description="Sort column")
+    order: Literal["asc", "desc"] = Field(default="asc", description="Sort direction")
 
 
 class TaskParams(ListParams):
-    project_id: PositiveId | None = None
-    assignee_id: PositiveId | None = None
-    status: TaskStatus | None = None
-    priority: TaskPriority | None = None
-    sort_by: Literal["id", "title", "deadline"] = "id"
-    order: Literal["asc", "desc"] = "asc"
+    project_id: PositiveId | None = Field(default=None, description="Filter by project ID")
+    assignee_id: PositiveId | None = Field(default=None, description="Filter by assignee ID")
+    status: TaskStatus | None = Field(default=None, description="Filter by current status")
+    priority: TaskPriority | None = Field(default=None, description="Filter by priority")
+    sort_by: Literal["id", "title", "deadline"] = Field(default="id", description="Sort column")
+    order: Literal["asc", "desc"] = Field(default="asc", description="Sort direction")
 
 
 class UserRead(BaseModel):
@@ -86,6 +96,20 @@ class ProjectSummary(BaseModel):
 
 
 class ProjectRead(ProjectSummary):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 2,
+                    "name": "Course project",
+                    "description": "Demo project",
+                    "manager_id": 1,
+                    "manager": {"id": 1, "name": "Demo Manager", "role": "project_manager"},
+                }
+            ]
+        }
+    )
+
     description: str
     manager_id: int
     manager: UserRead
@@ -101,13 +125,45 @@ class TaskSummary(BaseModel):
 
 
 class ProjectDetail(ProjectRead):
+    model_config = ConfigDict(json_schema_extra={})
+
     tasks: list[TaskSummary]
 
 
 class TaskRead(TaskSummary):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 3,
+                    "title": "Review",
+                    "status": "todo",
+                    "priority": "medium",
+                    "description": "",
+                    "deadline": None,
+                    "project_id": 2,
+                    "assignee_id": None,
+                    "project": {"id": 2, "name": "Course project"},
+                    "assignee": None,
+                }
+            ]
+        }
+    )
+
     description: str
     deadline: datetime | None
     project_id: int
     assignee_id: int | None
     project: ProjectSummary
     assignee: UserRead | None
+
+
+class AttachmentRead(BaseModel):
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={"examples": [{"id": 7, "filename": "demo.txt", "task_id": 3}]},
+    )
+
+    id: int
+    filename: str
+    task_id: int
