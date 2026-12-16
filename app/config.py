@@ -3,10 +3,20 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import dotenv_values
-from pydantic import AnyHttpUrl, BaseModel, Field
+from pydantic import (
+    AnyHttpUrl,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    field_validator,
+    model_validator,
+)
 
 
 class Settings(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     app_env: Literal["dev", "prod"] = "dev"
     database_url: str = "sqlite:///./tasktracker.db"
     attachment_dir: Path = Path("uploads")
@@ -14,6 +24,22 @@ class Settings(BaseModel):
     holidays_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
     holidays_cache_seconds: int = Field(default=300, ge=1, le=86400)
     report_demo_delay_seconds: float = Field(default=0, ge=0, le=5)
+    jwt_secret: SecretStr | None = None
+    access_token_minutes: int = Field(default=15, ge=1, le=60)
+    refresh_token_days: int = Field(default=7, ge=1, le=30)
+
+    @field_validator("jwt_secret", mode="before")
+    @classmethod
+    def empty_key_is_unset(cls, value):
+        return None if value == "" else value
+
+    @model_validator(mode="after")
+    def validate_key(self):
+        if self.jwt_secret is None and self.app_env == "prod":
+            raise ValueError("JWT_SECRET is required in prod")
+        if self.jwt_secret is not None and len(self.jwt_secret.get_secret_value().encode()) < 32:
+            raise ValueError("JWT_SECRET must be at least 32 bytes")
+        return self
 
     @property
     def report_delay(self) -> float:
