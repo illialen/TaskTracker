@@ -13,7 +13,8 @@ PROBLEM_DETAILS = {
     413: "The attachment or multipart request exceeded its size limit",
     415: "The filename, media type or file content is unsupported",
     422: "A request parameter, field or attachment failed validation",
-    503: "The database is temporarily unavailable",
+    502: "An external service returned an unexpected response",
+    503: "A service or resource is temporarily unavailable",
 }
 
 

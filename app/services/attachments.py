@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from unicodedata import category
 from uuid import uuid4
@@ -7,6 +6,7 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.models import Attachment, Task
 from app.services.transactions import commit
 
@@ -17,7 +17,7 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
 def get_attachment_root() -> Path:
-    return Path(os.getenv("ATTACHMENT_DIR", "uploads"))
+    return settings.attachment_dir
 
 
 def validated_file(upload: UploadFile) -> tuple[str, bytes]:

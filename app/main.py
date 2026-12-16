@@ -5,23 +5,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.errors import install_error_handlers, problem_responses
-from app.routers import attachments, projects, tasks, users
-
-app = FastAPI(
-    title="TaskTracker",
-    version="0.3.0",
-    description="Manage projects, tasks and task attachments. Errors use HTTP Problem Details.",
-)
-install_error_handlers(app)
-app.include_router(projects.router)
-app.include_router(tasks.router)
-app.include_router(users.router)
-app.include_router(attachments.router)
+from app.routers import attachments, holidays, projects, reports, tasks, users
+from app.services.holidays import HolidayCalendar
+from app.services.reports import ReportJobs
 
 
-@app.get("/health", responses=problem_responses(503))
 def health(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:
     """Check that the API can connect to its database."""
     try:
@@ -29,3 +20,25 @@ def health(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Database unavailable") from None
     return {"status": "ok", "database": "connected"}
+
+
+def create_app() -> FastAPI:
+    dev = settings.app_env == "dev"
+    application = FastAPI(
+        title="TaskTracker",
+        version="0.4.0",
+        description="Manage projects, tasks, attachments, reports and public holidays.",
+        docs_url="/docs" if dev else None,
+        redoc_url="/redoc" if dev else None,
+        openapi_url="/openapi.json" if dev else None,
+    )
+    application.state.report_jobs = ReportJobs()
+    application.state.holidays = HolidayCalendar(settings)
+    install_error_handlers(application)
+    for router in (projects, tasks, users, attachments, reports, holidays):
+        application.include_router(router.router)
+    application.get("/health", responses=problem_responses(503))(health)
+    return application
+
+
+app = create_app()

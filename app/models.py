@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -34,6 +34,7 @@ class Task(Base):
     __table_args__ = (
         CheckConstraint("status IN ('todo', 'in_progress', 'done')"),
         CheckConstraint("priority IN ('low', 'medium', 'high')"),
+        Index("ix_tasks_project_status_deadline", "project_id", "status", "deadline", "id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

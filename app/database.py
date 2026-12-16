@@ -1,8 +1,9 @@
-import os
 from collections.abc import Generator
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+from app.config import settings
 
 
 def create_database_engine(url: str):
@@ -20,7 +21,7 @@ def enable_foreign_keys(dbapi_connection, connection_record):
     cursor.close()
 
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tasktracker.db")
+DATABASE_URL = settings.database_url
 engine = create_database_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
