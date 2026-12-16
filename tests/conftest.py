@@ -11,6 +11,7 @@ from app.main import create_app
 from app.models import Project, Task, User
 from app.routers.reports import get_report_sessions
 from app.services.attachments import get_attachment_root
+from scripts.demo_auth import sign_in_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,17 +36,24 @@ def storage(tmp_path):
 
 
 @pytest.fixture
-def client(db, storage):
+def anonymous_client(db, storage):
     def get_test_db():
         with db() as session:
             yield session
 
     app = create_app()
+    app.state.auth_session_factory = db
     app.dependency_overrides[get_db] = get_test_db
     app.dependency_overrides[get_attachment_root] = lambda: storage
     app.dependency_overrides[get_report_sessions] = lambda: db
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def client(anonymous_client):
+    sign_in_demo(anonymous_client)
+    return anonymous_client
 
 
 @pytest.fixture

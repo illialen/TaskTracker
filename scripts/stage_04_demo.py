@@ -17,6 +17,8 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from starlette.staticfiles import StaticFiles
 
+from scripts.demo_auth import sign_in_demo
+
 HOST = "127.0.0.1"
 PORT = 8004
 URL = f"http://{HOST}:{PORT}"
@@ -201,6 +203,7 @@ def run_demo(directory: Path) -> None:
         ):
             client.get("/docs").raise_for_status()
             client.get("/openapi.json").raise_for_status()
+            sign_in_demo(client)
             evidence = {
                 "report": collect_reports(client),
                 "calendar": collect_holidays(client, offline_client),

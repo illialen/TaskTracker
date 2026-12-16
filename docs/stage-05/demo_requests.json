@@ -1,0 +1,55 @@
+{
+  "instructions": "Використовуй лише демонстраційні значення. У Swagger передай access_token через Authorize. Паролі й токени у відео приховуй.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "expect": 401
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "name": "Demo JWT",
+        "email": "jwt-swagger@example.com",
+        "password": "{{DEMO_PASSWORD}}"
+      },
+      "expect": 201
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "body": {
+        "email": "jwt-swagger@example.com",
+        "password": "{{DEMO_PASSWORD}}"
+      },
+      "expect": 200
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "authorization": "Bearer {{ACCESS_TOKEN}}",
+      "expect": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "body": {
+        "refresh_token": "{{REFRESH_TOKEN}}"
+      },
+      "expect": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "authorization": "Bearer {{NEW_ACCESS_TOKEN}}",
+      "expect": 204
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "authorization": "Bearer {{NEW_ACCESS_TOKEN}}",
+      "expect": 401
+    }
+  ]
+}
