@@ -7,8 +7,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
 from app.database import create_database_engine, get_db
-from app.main import app
+from app.main import create_app
 from app.models import Project, Task, User
+from app.routers.reports import get_report_sessions
 from app.services.attachments import get_attachment_root
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,13 +40,12 @@ def client(db, storage):
         with db() as session:
             yield session
 
+    app = create_app()
     app.dependency_overrides[get_db] = get_test_db
     app.dependency_overrides[get_attachment_root] = lambda: storage
-    try:
-        with TestClient(app) as test_client:
-            yield test_client
-    finally:
-        app.dependency_overrides.clear()
+    app.dependency_overrides[get_report_sessions] = lambda: db
+    with TestClient(app) as test_client:
+        yield test_client
 
 
 @pytest.fixture
