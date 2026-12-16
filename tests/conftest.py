@@ -1,0 +1,59 @@
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
+
+from app.database import create_database_engine, get_db
+from app.main import app
+from app.models import Project, Task, User
+from app.services.attachments import get_attachment_root
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def db(tmp_path):
+    engine = create_database_engine(f"sqlite:///{(tmp_path / 'test.db').as_posix()}")
+    config = Config(ROOT / "alembic.ini")
+    config.set_main_option("script_location", str(ROOT / "migrations"))
+    try:
+        with engine.begin() as connection:
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+        yield sessionmaker(bind=engine, expire_on_commit=False)
+    finally:
+        engine.dispose()
+
+
+@pytest.fixture
+def storage(tmp_path):
+    return tmp_path / "attachments"
+
+
+@pytest.fixture
+def client(db, storage):
+    def get_test_db():
+        with db() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = get_test_db
+    app.dependency_overrides[get_attachment_root] = lambda: storage
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def existing_task(db):
+    with db.begin() as session:
+        manager = User(name="Demo Manager", email="manager@example.test", role="project_manager")
+        project = Project(name="Demo Project", manager=manager)
+        task = Task(title="Initial task", project=project, assignee=manager)
+        session.add(task)
+        session.flush()
+        return task

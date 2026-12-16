@@ -6,13 +6,48 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 PROBLEM_JSON = "application/problem+json"
+PROBLEM_DETAILS = {
+    400: "The request body or multipart message could not be parsed",
+    404: "The resource or a required related record could not be found",
+    409: "The change conflicts with related records or the current database state",
+    413: "The attachment or multipart request exceeded its size limit",
+    415: "The filename, media type or file content is unsupported",
+    422: "A request parameter, field or attachment failed validation",
+    503: "The database is temporarily unavailable",
+}
 
 
 def problem_responses(*statuses: int):
     return {
         status: {
-            "description": HTTPStatus(status).phrase,
-            "content": {PROBLEM_JSON: {"schema": {"type": "object"}}},
+            "description": PROBLEM_DETAILS[status],
+            "content": {
+                PROBLEM_JSON: {
+                    "schema": {
+                        "type": "object",
+                        "required": ["type", "title", "status", "detail", "instance"],
+                        "properties": {
+                            "type": {"type": "string"},
+                            "title": {"type": "string"},
+                            "status": {"type": "integer"},
+                            "detail": {"type": "string"},
+                            "instance": {"type": "string"},
+                            "errors": {
+                                "type": "array",
+                                "description": "Field locations, messages and validation codes when available.",
+                                "items": {"type": "object"},
+                            },
+                        },
+                    },
+                    "example": {
+                        "type": "about:blank",
+                        "title": HTTPStatus(status).phrase,
+                        "status": status,
+                        "detail": PROBLEM_DETAILS[status],
+                        "instance": "/tasks/3/attachments",
+                    },
+                },
+            },
         }
         for status in statuses
     }
