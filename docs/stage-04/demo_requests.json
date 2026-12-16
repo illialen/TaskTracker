@@ -1,0 +1,27 @@
+{
+  "instructions": "Ідентифікатор проєкту візьми з GET /projects. Для статусу використай шлях із заголовка Location, який поверне POST.",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/projects/{project_id}/reports",
+      "expect": 202
+    },
+    {
+      "method": "GET",
+      "path": "/reports/{job_id}",
+      "expect": 200
+    },
+    {
+      "method": "GET",
+      "path": "/holidays/DE/2027",
+      "expect": 200,
+      "source": "upstream"
+    },
+    {
+      "method": "GET",
+      "path": "/holidays/DE/2027",
+      "expect": 200,
+      "source": "cache"
+    }
+  ]
+}
