@@ -37,4 +37,4 @@
 
 ## 03:20–03:50 · Тести й GitHub
 
-Натисни **Тести**, покажи `36 passed`, потім відкрий Pull Request етапу 4.
+Натисни **Тести**, покажи `36 passed`, потім відкрий [Pull Request №4](https://github.com/illialen/TaskTracker/pull/4).
