@@ -1,4 +1,5 @@
 from pathlib import Path
+from secrets import token_urlsafe
 
 import httpx
 import pytest
@@ -31,6 +32,7 @@ def test_env_vars_override_dotenv_and_prod_disables_demo(tmp_path, monkeypatch):
     monkeypatch.delenv("APP_ENV", raising=False)
     monkeypatch.delenv("REPORT_DEMO_DELAY_SECONDS", raising=False)
     monkeypatch.setenv("HOLIDAYS_CACHE_SECONDS", "60")
+    monkeypatch.setenv("JWT_SECRET", token_urlsafe(48))
     config = load_settings()
     assert config.app_env == "prod"
     assert config.holidays_cache_seconds == 60 and config.report_delay == 0

@@ -17,6 +17,8 @@ from alembic import command
 from alembic.config import Config
 from starlette.staticfiles import StaticFiles
 
+from scripts.demo_auth import sign_in_demo
+
 HOST = "127.0.0.1"
 PORT = 8003
 BASE_URL = f"http://{HOST}:{PORT}"
@@ -107,7 +109,8 @@ padding:12px;border-radius:6px;margin:10px 0 0;font:15px/1.4 Consolas,monospace}
 <main><h1>TaskTracker · Етап 3</h1><p>Фактичні відповіді локального сервера з тимчасовою SQLite-базою.
 <a href="/openapi.json">Специфікація OpenAPI</a></p>
 <h2 id="files">Завантаження та отримання вкладення</h2>{files}
-<p><a href="{escape(download)}">Скачати вкладення</a></p>
+<p>Щоб повторити скачування через <a href="/docs">Swagger</a>, авторизуйся й виконай
+<code>GET {escape(download)}</code>.</p>
 <h2 id="errors">Валідація файлів</h2>{errors}
 <section id="tests"><h2>Інтеграційні тести</h2><p><code>python -m pytest -q</code></p>
 <pre>{escape(tests)}</pre></section>
@@ -151,6 +154,7 @@ def run_demo(directory: Path) -> None:
         with httpx.Client(base_url=BASE_URL, timeout=5, trust_env=False) as client:
             status(client.get("/docs"), 200)
             status(client.get("/openapi.json"), 200)
+            sign_in_demo(client)
             download, files, errors = collect_results(client)
             write_page(page_directory, download, files, errors, checks)
             status(client.get("/demo/"), 200)
