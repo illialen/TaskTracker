@@ -30,6 +30,10 @@ class Settings(BaseModel):
     refresh_token_days: int = Field(default=7, ge=1, le=30)
     cors_origins: str | None = None
     require_https: bool | None = None
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    google_redirect_uri: str | None = None
+    max_request_bytes: int = Field(default=2 * 1024 * 1024, ge=65536, le=8 * 1024 * 1024)
 
     @field_validator("cors_origins")
     @classmethod
@@ -67,7 +71,13 @@ class Settings(BaseModel):
     def https_only(self) -> bool:
         return self.app_env == "prod" if self.require_https is None else self.require_https
 
-    @field_validator("jwt_secret", mode="before")
+    @field_validator(
+        "jwt_secret",
+        "google_client_id",
+        "google_client_secret",
+        "google_redirect_uri",
+        mode="before",
+    )
     @classmethod
     def empty_key_is_unset(cls, value):
         return None if value == "" else value
@@ -78,6 +88,27 @@ class Settings(BaseModel):
             raise ValueError("JWT_SECRET is required in prod")
         if self.jwt_secret is not None and len(self.jwt_secret.get_secret_value().encode()) < 32:
             raise ValueError("JWT_SECRET must be at least 32 bytes")
+        google = (self.google_client_id, self.google_client_secret, self.google_redirect_uri)
+        if any(google):
+            if not all(google):
+                raise ValueError(
+                    "Configure all three GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI"
+                )
+            uri = urlsplit(self.google_redirect_uri)
+            dev_loopback = self.app_env == "dev" and uri.hostname in {"127.0.0.1", "localhost"}
+            if (
+                not uri.hostname
+                or not (uri.scheme == "https" or uri.scheme == "http" and dev_loopback)
+                or uri.username is not None
+                or uri.path != "/auth/google/callback"
+                or uri.query
+                or uri.fragment
+                or any(char.isspace() or char == "\\" for char in self.google_redirect_uri)
+            ):
+                raise ValueError(
+                    "GOOGLE_REDIRECT_URI must be the exact HTTPS callback (local HTTP allowed in dev)"
+                )
+            _ = uri.port  # Validate the optional port.
         return self
 
     @property

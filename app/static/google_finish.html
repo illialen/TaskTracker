@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskTracker · Вхід через Google</title>
+<main>
+  <h1>Вхід через Google</h1>
+  <p id="status" role="status">Завершення входу…</p>
+  <dl id="result" hidden>
+    <dt>Користувач</dt><dd id="account"></dd>
+    <dt>GET /auth/me</dt><dd id="profile"></dd>
+    <dt>GET /tasks</dt><dd id="tasks"></dd>
+  </dl>
+  <button id="logout" type="button" hidden>Завершити сеанс</button>
+  <p><a href="/auth/google/start">Увійти знову</a></p>
+</main>
+<script src="/auth/google/complete.js" defer></script>
+</html>

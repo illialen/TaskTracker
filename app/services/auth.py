@@ -119,11 +119,14 @@ class AuthService:
             raise invalid_credentials("Invalid email or password")
         if PASSWORDS.check_needs_rehash(encoded):
             user.password_hash = PASSWORDS.hash(data.password.get_secret_value())
+        return self.issue_session(user.id)
+
+    def issue_session(self, user_id: int) -> TokenPair:
         now = int(time())
         refresh = token_urlsafe(48)
         session = AuthSession(
             id=str(uuid4()),
-            user_id=user.id,
+            user_id=user_id,
             refresh_hash=digest(refresh),
             created_at=now,
             expires_at=now + self.tokens.refresh_seconds,

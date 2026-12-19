@@ -1,9 +1,8 @@
 from pathlib import Path as FilePath
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, HTTPException, Path, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Path, UploadFile
 from fastapi.responses import FileResponse
-from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
 from app.authorization import Permissions
@@ -12,34 +11,12 @@ from app.errors import problem_responses
 from app.schemas import MAX_ID, AttachmentRead
 from app.services.attachments import (
     FILE_TYPES,
-    MAX_UPLOAD_BYTES,
     AttachmentService,
     get_attachment_root,
 )
 
 TaskId = Annotated[int, Path(gt=0, le=MAX_ID, description="ID of the parent task")]
 AttachmentId = Annotated[int, Path(gt=0, le=MAX_ID, description="ID returned by upload or list")]
-
-
-class LimitedUploadRoute(APIRoute):
-    def get_route_handler(self):
-        handle = super().get_route_handler()
-        if "POST" not in self.methods:
-            return handle
-
-        async def route(request: Request):
-            payload = bytearray()
-            async for chunk in request.stream():
-                if len(payload) + len(chunk) > MAX_UPLOAD_BYTES:
-                    raise HTTPException(413, "Multipart request exceeds the attachment limit")
-                payload.extend(chunk)
-
-            async def receive():
-                return {"type": "http.request", "body": bytes(payload), "more_body": False}
-
-            return await handle(Request(request.scope, receive))
-
-        return route
 
 
 def get_service(
@@ -53,7 +30,6 @@ router = APIRouter(
     prefix="/tasks/{task_id}/attachments",
     tags=["Attachments"],
     responses=problem_responses(422),
-    route_class=LimitedUploadRoute,
 )
 Service = Annotated[AttachmentService, Depends(get_service)]
 

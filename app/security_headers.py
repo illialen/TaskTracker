@@ -33,9 +33,13 @@ class SecurityHeaders:
                     csp = DOCS_CSP
                 elif path.startswith("/demo/"):
                     csp = DEMO_CSP
+                elif path == "/auth/google/complete":
+                    csp = BASE_CSP + "; script-src 'self'; connect-src 'self'"
                 else:
                     csp = BASE_CSP
                 headers["Content-Security-Policy"] = csp
+                if path.startswith("/auth/google/"):
+                    headers["Cache-Control"] = "no-store"
                 if self.https_only and scope.get("scheme") == "https":
                     headers["Strict-Transport-Security"] = "max-age=31536000"
             await send(message)
