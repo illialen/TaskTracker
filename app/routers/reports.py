@@ -1,13 +1,13 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.authorization import Permissions
 from app.config import settings
-from app.database import SessionLocal, get_db
+from app.database import SessionLocal
 from app.errors import problem_responses
-from app.models import Project
 from app.routers.projects import ProjectId
 from app.services.reports import ReportJob, ReportJobs
 
@@ -33,13 +33,12 @@ def request_report(
     project_id: ProjectId,
     background: BackgroundTasks,
     response: Response,
-    db: Annotated[Session, Depends(get_db)],
+    access: Permissions,
     jobs: Annotated[ReportJobs, Depends(get_report_jobs)],
     sessions: Annotated[sessionmaker[Session], Depends(get_report_sessions)],
 ) -> ReportJob:
     """Queue a task-count report for a project and return immediately."""
-    if db.get(Project, project_id) is None:
-        raise HTTPException(404, "Project not found")
+    access.require_project(project_id, manage=True)
     job = jobs.create(project_id)
     background.add_task(jobs.run, job.id, sessions, settings.report_delay)
     response.headers["Location"] = f"/reports/{job.id}"
@@ -47,6 +46,11 @@ def request_report(
 
 
 @router.get("/reports/{job_id}", response_model=ReportJob)
-def get_report(job_id: UUID, jobs: Annotated[ReportJobs, Depends(get_report_jobs)]) -> ReportJob:
+def get_report(
+    job_id: UUID, jobs: Annotated[ReportJobs, Depends(get_report_jobs)], access: Permissions
+) -> ReportJob:
     """Read the status and, when ready, the number of tasks by status."""
-    return jobs.get(job_id)
+    access.require_role("admin", "project_manager")
+    job = jobs.get(job_id)
+    access.require_project(job.project_id, manage=True)
+    return job

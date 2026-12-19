@@ -9,6 +9,7 @@ PROBLEM_JSON = "application/problem+json"
 PROBLEM_DETAILS = {
     400: "The request body or multipart message could not be parsed",
     401: "A valid credential or an active session is required",
+    403: "Your role or relationship to the resource does not permit this operation",
     404: "The resource or a required related record could not be found",
     409: "The change conflicts with related records or the current database state",
     413: "The attachment or multipart request exceeded its size limit",

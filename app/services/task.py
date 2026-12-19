@@ -1,8 +1,9 @@
 from fastapi import HTTPException
+from sqlalchemy.sql import ColumnElement
 
 from app.models import Project, Task, User
 from app.repositories.task import TaskRepository
-from app.schemas import TaskParams, TaskWrite
+from app.schemas import TaskParams, TaskStatus, TaskWrite
 from app.services.transactions import commit
 
 
@@ -10,8 +11,8 @@ class TaskService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    def list_tasks(self, params: TaskParams) -> list[Task]:
-        return self.repository.list_all(params)
+    def list_tasks(self, params: TaskParams, scope: ColumnElement[bool] | None) -> list[Task]:
+        return self.repository.list_all(params, scope)
 
     def get(self, task_id: int, *, include_links: bool = False) -> Task:
         task = self.repository.get(task_id, include_links=include_links)
@@ -46,3 +47,9 @@ class TaskService:
         db = self.repository.db
         db.delete(self.get(task_id))
         commit(db, "The task still has comments or attachments")
+
+    def set_status(self, task_id: int, status: TaskStatus) -> Task:
+        task = self.get(task_id, include_links=True)
+        task.status = status
+        commit(self.repository.db, "The task conflicts with the current database state")
+        return task
