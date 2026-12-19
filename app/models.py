@@ -28,6 +28,32 @@ class AuthSession(Base):
     revoked_at: Mapped[int | None]
 
 
+class OAuthIdentity(Base):
+    __tablename__ = "oauth_identities"
+
+    issuer: Mapped[str] = mapped_column(String(255), primary_key=True)
+    subject: Mapped[str] = mapped_column(String(255), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+
+
+class OAuthAttempt(Base):
+    __tablename__ = "oauth_attempts"
+
+    state_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    browser_hash: Mapped[str] = mapped_column(String(64))
+    nonce: Mapped[str] = mapped_column(String(128))
+    verifier: Mapped[str] = mapped_column(String(128))
+    expires_at: Mapped[int] = mapped_column(index=True)
+
+
+class OAuthTicket(Base):
+    __tablename__ = "oauth_tickets"
+
+    ticket_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    expires_at: Mapped[int] = mapped_column(index=True)
+
+
 class Project(Base):
     __tablename__ = "projects"
 

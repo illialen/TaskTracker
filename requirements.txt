@@ -5,6 +5,6 @@ alembic==1.18.4
 python-multipart>=0.0.26,<1
 httpx>=0.28,<1
 python-dotenv>=1.2,<2
-PyJWT>=2.12,<3
+PyJWT[crypto]>=2.12,<3
 argon2-cffi>=25.1,<26
 email-validator>=2.2,<3
