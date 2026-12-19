@@ -160,7 +160,7 @@ def run_demo(directory: Path) -> None:
         HOLIDAYS_TIMEOUT_SECONDS="8",
     )
     from app.config import settings
-    from app.database import engine
+    from app.database import SessionLocal, engine
     from app.main import app, create_app
     from app.seed import main as seed
     from app.services.holidays import HolidayCalendar
@@ -203,7 +203,7 @@ def run_demo(directory: Path) -> None:
         ):
             client.get("/docs").raise_for_status()
             client.get("/openapi.json").raise_for_status()
-            sign_in_demo(client)
+            sign_in_demo(client, role="admin", sessions=SessionLocal)
             evidence = {
                 "report": collect_reports(client),
                 "calendar": collect_holidays(client, offline_client),
