@@ -10,8 +10,7 @@
 | 4 | Фонові звіти, зовнішній календар, кеш і індексація SQLite. [PR №4](https://github.com/illialen/TaskTracker/pull/4) |
 | 5 | Argon2id, access JWT, ротація refresh і відкликання сеансу. [PR №5](https://github.com/illialen/TaskTracker/pull/5) |
 | 6 | RBAC, контроль доступу до ресурсів, CORS, перевірка TLS та HSTS. [PR №6](https://github.com/illialen/TaskTracker/pull/6) |
-| 7 | Підключення Google OIDC, керування секретами, ліміти і валідація. Код і тести підготовлені. Вхід зовнішнього акаунта очікує OAuth-клієнта. [PR №7](https://github.com/illialen/TaskTracker/pull/7) |
+| 7 | Google OIDC, керування секретами, ліміти й валідація. Після входу через Google профіль і список задач повернули HTTP 200. [PR №7](https://github.com/illialen/TaskTracker/pull/7) |
 
-Проєкт зберіг єдину SQLite-модель, послідовні міграції та порівнювані
-демонстраційні матеріали. Для фінального підтвердження OAuth потрібно
-налаштувати клієнт Google і записати реальний вхід.
+Усі сім етапів реалізовано в одному застосунку FastAPI з SQLite й міграціями Alembic.
+Підсумкова перевірка охопила 74 автоматичні тести й вхід у браузері через Google.
