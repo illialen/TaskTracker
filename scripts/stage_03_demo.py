@@ -122,7 +122,7 @@ padding:12px;border-radius:6px;margin:10px 0 0;font:15px/1.4 Consolas,monospace}
 def run_demo(directory: Path) -> None:
     os.environ["DATABASE_URL"] = f"sqlite:///{(directory / 'demo.db').as_posix()}"
     os.environ["ATTACHMENT_DIR"] = str(directory / "uploads")
-    from app.database import engine
+    from app.database import SessionLocal, engine
     from app.main import app
     from app.seed import main as seed
 
@@ -154,7 +154,7 @@ def run_demo(directory: Path) -> None:
         with httpx.Client(base_url=BASE_URL, timeout=5, trust_env=False) as client:
             status(client.get("/docs"), 200)
             status(client.get("/openapi.json"), 200)
-            sign_in_demo(client)
+            sign_in_demo(client, role="admin", sessions=SessionLocal)
             download, files, errors = collect_results(client)
             write_page(page_directory, download, files, errors, checks)
             status(client.get("/demo/"), 200)

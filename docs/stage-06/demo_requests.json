@@ -1,0 +1,60 @@
+{
+  "instructions": "Використовуй лише власні демонстраційні акаунти й ID ресурсів. У Swagger передай access JWT через Authorize. Готова сторінка показує вже виконані запити.",
+  "requests": [
+    {
+      "role": "anonymous",
+      "method": "GET",
+      "path": "/projects",
+      "expect": 401
+    },
+    {
+      "role": "admin",
+      "method": "PATCH",
+      "path": "/users/{manager_id}/role",
+      "body": {
+        "role": "project_manager"
+      },
+      "expect": 200
+    },
+    {
+      "role": "project_manager",
+      "method": "GET",
+      "path": "/projects/{owned_project_id}",
+      "expect": 200
+    },
+    {
+      "role": "project_manager",
+      "method": "GET",
+      "path": "/projects/{foreign_project_id}",
+      "expect": 403
+    },
+    {
+      "role": "member",
+      "method": "PATCH",
+      "path": "/tasks/{assigned_task_id}/status",
+      "body": {
+        "status": "done"
+      },
+      "expect": 200
+    },
+    {
+      "role": "member",
+      "method": "POST",
+      "path": "/tasks/{assigned_task_id}/comments",
+      "body": {
+        "text": "Підготував результат."
+      },
+      "expect": 201
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/tasks",
+      "headers": {
+        "Origin": "http://localhost:5173",
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "authorization"
+      },
+      "expect": 200
+    }
+  ]
+}

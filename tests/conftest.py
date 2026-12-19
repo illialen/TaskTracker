@@ -51,8 +51,8 @@ def anonymous_client(db, storage):
 
 
 @pytest.fixture
-def client(anonymous_client):
-    sign_in_demo(anonymous_client)
+def client(anonymous_client, db):
+    sign_in_demo(anonymous_client, name="Test administrator", role="admin", sessions=db)
     return anonymous_client
 
 

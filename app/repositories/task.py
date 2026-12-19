@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.sql import ColumnElement
 
 from app.models import Task
 from app.schemas import TaskParams
@@ -9,12 +10,14 @@ class TaskRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def list_all(self, params: TaskParams) -> list[Task]:
-        return list(self.db.scalars(self.list_query(params)))
+    def list_all(self, params: TaskParams, scope: ColumnElement[bool] | None = None) -> list[Task]:
+        return list(self.db.scalars(self.list_query(params, scope)))
 
     @staticmethod
-    def list_query(params: TaskParams):
+    def list_query(params: TaskParams, scope: ColumnElement[bool] | None = None):
         query = select(Task).options(joinedload(Task.project), joinedload(Task.assignee))
+        if scope is not None:
+            query = query.where(scope)
         for column, value in (
             (Task.status, params.status),
             (Task.priority, params.priority),

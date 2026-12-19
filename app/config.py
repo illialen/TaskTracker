@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
 from pydantic import (
@@ -27,6 +28,44 @@ class Settings(BaseModel):
     jwt_secret: SecretStr | None = None
     access_token_minutes: int = Field(default=15, ge=1, le=60)
     refresh_token_days: int = Field(default=7, ge=1, le=30)
+    cors_origins: str | None = None
+    require_https: bool | None = None
+
+    @field_validator("cors_origins")
+    @classmethod
+    def validate_origins(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        origins = []
+        for origin in value.split(","):
+            origin = origin.strip()
+            if not origin:
+                continue
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.hostname
+                or parsed.username is not None
+                or parsed.path not in {"", "/"}
+                or parsed.query
+                or parsed.fragment
+                or any(char.isspace() or char in "*\\" for char in origin)
+            ):
+                raise ValueError("CORS_ORIGINS must contain explicit HTTP origins")
+            if parsed.port == 0:
+                raise ValueError("CORS origin port must be positive")
+            origins.append(f"{parsed.scheme}://{parsed.netloc}")
+        return ",".join(dict.fromkeys(origins))
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        if self.cors_origins is not None:
+            return self.cors_origins.split(",") if self.cors_origins else []
+        return ["http://localhost:5173", "http://127.0.0.1:5173"] if self.app_env == "dev" else []
+
+    @property
+    def https_only(self) -> bool:
+        return self.app_env == "prod" if self.require_https is None else self.require_https
 
     @field_validator("jwt_secret", mode="before")
     @classmethod

@@ -5,12 +5,15 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.authentication import AuthenticationMiddleware
+from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.httpsredirect import HTTPSRedirectMiddleware
 
 from app.authentication import JWTBackend, require_session
 from app.config import settings
 from app.database import SessionLocal, get_db
 from app.errors import install_error_handlers, problem_responses
-from app.routers import attachments, auth, holidays, projects, reports, tasks, users
+from app.routers import attachments, auth, comments, holidays, projects, reports, tasks, users
+from app.security_headers import SecurityHeaders
 from app.services.auth import AuthTokens
 from app.services.holidays import HolidayCalendar
 from app.services.reports import ReportJobs
@@ -29,7 +32,7 @@ def create_app() -> FastAPI:
     dev = settings.app_env == "dev"
     application = FastAPI(
         title="TaskTracker",
-        version="0.5.0",
+        version="0.6.0",
         description="Manage projects, tasks, attachments, reports and sessions.",
         docs_url="/docs" if dev else None,
         redoc_url="/redoc" if dev else None,
@@ -40,10 +43,24 @@ def create_app() -> FastAPI:
     application.state.auth_tokens = AuthTokens(settings)
     application.state.auth_session_factory = SessionLocal
     application.add_middleware(AuthenticationMiddleware, backend=JWTBackend())
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.allowed_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Location", "Content-Disposition"],
+        max_age=600,
+    )
+    if settings.https_only:
+        application.add_middleware(HTTPSRedirectMiddleware)
+    application.add_middleware(SecurityHeaders, https_only=settings.https_only)
     install_error_handlers(application)
-    for router in (projects, tasks, users, attachments, reports):
+    for router in (projects, tasks, users, attachments, comments, reports):
         application.include_router(
-            router.router, dependencies=[Depends(require_session)], responses=problem_responses(401)
+            router.router,
+            dependencies=[Depends(require_session)],
+            responses=problem_responses(401, 403),
         )
     application.include_router(auth.router)
     application.include_router(holidays.router)

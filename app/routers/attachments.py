@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from app.authorization import Permissions
 from app.database import get_db
 from app.errors import problem_responses
 from app.schemas import MAX_ID, AttachmentRead
@@ -68,8 +69,10 @@ def upload_attachment(
     task_id: TaskId,
     file: Annotated[UploadFile, File(description="One UTF-8 TXT or PNG file, at most 1 MiB")],
     service: Service,
+    access: Permissions,
 ):
     """Upload a multipart file and attach it to the task. The returned ID identifies the file."""
+    access.require_task(task_id)
     return service.save(task_id, file)
 
 
@@ -79,8 +82,9 @@ def upload_attachment(
     response_description="Attachment metadata ordered by ID",
     responses=problem_responses(404),
 )
-def list_attachments(task_id: TaskId, service: Service):
+def list_attachments(task_id: TaskId, service: Service, access: Permissions):
     """List attachments linked to the task. File contents are available on the download route."""
+    access.require_task(task_id)
     return service.list(task_id)
 
 
@@ -107,8 +111,11 @@ def list_attachments(task_id: TaskId, service: Service):
         **problem_responses(404),
     },
 )
-def download_attachment(task_id: TaskId, attachment_id: AttachmentId, service: Service):
+def download_attachment(
+    task_id: TaskId, attachment_id: AttachmentId, service: Service, access: Permissions
+):
     """Download an attachment belonging to this task using its original filename."""
+    access.require_task(task_id)
     attachment, path = service.download(task_id, attachment_id)
     return FileResponse(
         path,
