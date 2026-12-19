@@ -10,7 +10,7 @@
 | 4 | Фонові звіти, зовнішній календар, кеш і індексація SQLite. [PR №4](https://github.com/illialen/TaskTracker/pull/4) |
 | 5 | Argon2id, access JWT, ротація refresh і відкликання сеансу. [PR №5](https://github.com/illialen/TaskTracker/pull/5) |
 | 6 | RBAC, контроль доступу до ресурсів, CORS, перевірка TLS та HSTS. [PR №6](https://github.com/illialen/TaskTracker/pull/6) |
-| 7 | Підключення Google OIDC, керування секретами, ліміти і валідація. Код і тести підготовлені. Вхід зовнішнього акаунта очікує OAuth-клієнта. |
+| 7 | Підключення Google OIDC, керування секретами, ліміти і валідація. Код і тести підготовлені. Вхід зовнішнього акаунта очікує OAuth-клієнта. [PR №7](https://github.com/illialen/TaskTracker/pull/7) |
 
 Проєкт зберіг єдину SQLite-модель, послідовні міграції та порівнювані
 демонстраційні матеріали. Для фінального підтвердження OAuth потрібно
