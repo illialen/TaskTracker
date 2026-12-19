@@ -1,0 +1,42 @@
+{
+  "instructions": "Реальна демонстрація потребує OAuth-клієнта Google. Не записуй коди й токени. Приклад callback наведено лише як шлях.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/auth/google/status",
+      "expect": 200
+    },
+    {
+      "method": "GET",
+      "path": "/auth/google/start",
+      "expect": "303 with Google client, otherwise 503"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/google/callback",
+      "expect": "303 after successful Google sign-in"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/google/exchange",
+      "expect": "200 on the same origin with one-use cookie"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "expect": "401 without Bearer, 200 after sign-in"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "condition": "Unexpected role field",
+      "expect": 422
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "condition": "HTTP body exceeds the configured limit",
+      "expect": 413
+    }
+  ]
+}

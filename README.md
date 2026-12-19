@@ -1,6 +1,6 @@
 # TaskTracker — система керування задачами
 
-ОК20 «Розробка клієнт-серверних застосунків», варіант 2. Етап 6.
+ОК20 «Розробка клієнт-серверних застосунків», варіант 2. Етап 7.
 
 ## Стек
 Python 3.11+ (етап 2 перевірено на 3.14.7), FastAPI, Pydantic, SQLAlchemy 2, Alembic, SQLite.
@@ -300,5 +300,40 @@ proxy передавайте коректний `X-Forwarded-Proto` та нал�
 
 [Звіт](docs/stage-06/report.txt) · [Сценарій](docs/stage-06/video_script.md) ·
 [Перевірки](docs/stage-06/verification.md) · [Чекліст](docs/stage-06/submission_checklist.md)
+
+## Що додано на етапі 7
+
+OAuth працює через Google OpenID Connect Authorization Code Flow із state,
+nonce та PKCE S256. Міграція `0004` додає зовнішні ідентичності, спроби
+та одноразові квитки. Google-профіль зіставляється за issuer і subject.
+Збіг email з локальним акаунтом повертає `409`.
+
+| Змінна | Призначення |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` | ID Web application у Google Cloud |
+| `GOOGLE_CLIENT_SECRET` | Конфіденційний параметр Google Cloud, поза Git |
+| `GOOGLE_REDIRECT_URI` | Точний callback URI. Для локальної демонстрації `http://127.0.0.1:8007/auth/google/callback` |
+| `MAX_REQUEST_BYTES` | Ліміт HTTP-тіла, типово 2 MiB |
+
+У локальному `.env` заповніть усі три параметри Google, тоді відкрийте
+`GET /auth/google/start`. На callback Google ID token перевіряє сервер.
+Одноразовий квиток видає локальну пару токенів тільки для запиту з
+налаштованого origin. Для HTTPS cookie встановлюється з атрибутом Secure.
+Для відлагодження на порту 8000 вкажіть точний callback з портом 8000 у
+Google Cloud і в `GOOGLE_REDIRECT_URI`.
+
+Для запитів понад ліміт API повертає `413`, у тому числі для потокового
+тіла. Вкладення має окремий ліміт 1 MiB. У production вимкніть access-лог
+callback query в Uvicorn (`--no-access-log`) і в проксі. Не зберігайте
+секрети у вихідному коді та записах демонстрації.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.stage_07_demo
+```
+
+[Демонстрація](http://127.0.0.1:8007/demo/) ·
+[Налаштування Google й ротація секретів](docs/stage-07/google_setup.md) ·
+[Сценарій](docs/stage-07/video_script.md) · [Звіт](docs/stage-07/report.txt) ·
+[Підсумковий звіт семестру](docs/stage-07/semester_summary.md)
 
 API призначений для локальної демонстрації.
